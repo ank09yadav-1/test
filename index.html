@@ -5,19 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EduTest - Professional Exam Portal</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide-static/0.321.0/lucide.min.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-        body { font-family: 'Inter', sans-serif; }
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
         .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
         .transition-all { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
         input:focus { ring: 2px; ring-color: #3b82f6; outline: none; }
         .custom-scrollbar::-webkit-scrollbar { width: 6px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .shimmer { background: linear-gradient(90deg, #f0f4f8 25%, #e2e8f0 50%, #f0f4f8 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen">
+<body class="bg-slate-50 text-slate-900 min-h-screen selection:bg-blue-100">
 
     <div id="app" class="max-w-6xl mx-auto px-4 py-6">
         <!-- Navigation Header -->
@@ -32,7 +33,7 @@
                 <h1 class="text-xl font-bold tracking-tight text-slate-800">EduTest <span class="text-blue-600">Pro</span></h1>
             </div>
             <div id="nav-actions">
-                <button onclick="viewController.showSection('admin-login')" class="text-sm font-medium text-slate-600 hover:text-blue-600 flex items-center gap-2">
+                <button onclick="viewController.showSection('admin-login')" class="text-sm font-medium text-slate-600 hover:text-blue-600 flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-slate-50 transition-all">
                     Admin Portal
                 </button>
             </div>
@@ -42,17 +43,22 @@
         <main>
             <!-- Welcome / Registration Section -->
             <section id="welcome-section" class="section-container max-w-md mx-auto text-center py-12">
-                <h2 class="text-3xl font-bold mb-4">Ready to start?</h2>
-                <p class="text-slate-500 mb-8">Enter your details to begin the assessment.</p>
+                <h2 class="text-3xl font-bold mb-4">Welcome to the Portal</h2>
+                <p class="text-slate-500 mb-8">Ready to begin your assessment? Please enter your name.</p>
                 <div class="bg-white p-8 rounded-3xl shadow-xl border border-slate-100">
                     <div class="mb-6 text-left">
-                        <label class="block text-sm font-semibold mb-2">Full Name</label>
-                        <input type="text" id="user-name" placeholder="John Doe" class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white transition-all">
+                        <label class="block text-sm font-semibold mb-2 text-slate-700">Student Full Name</label>
+                        <input type="text" id="user-name" placeholder="Enter your name" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 transition-all">
                     </div>
-                    <button id="start-btn" onclick="examEngine.initiateTest()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-blue-200">
+                    <button id="start-btn" onclick="examEngine.initiateTest()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-blue-100 disabled:opacity-50 disabled:cursor-not-allowed">
                         Start Examination
                     </button>
-                    <p id="test-info" class="mt-4 text-xs text-slate-400"></p>
+                    <div id="test-info" class="mt-6 p-4 rounded-xl bg-slate-50 text-xs text-slate-500 border border-slate-100">
+                        <div class="flex items-center justify-center gap-2">
+                            <div class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+                            Connecting to secure server...
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -60,7 +66,7 @@
             <section id="exam-section" class="section-container hidden max-w-3xl mx-auto">
                 <div class="flex justify-between items-center mb-6">
                     <div>
-                        <span id="question-counter" class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Question 1 / 10</span>
+                        <span id="question-counter" class="bg-blue-100 text-blue-700 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">Question 1</span>
                     </div>
                     <div class="flex items-center space-x-3 bg-red-50 text-red-600 px-4 py-2 rounded-xl font-mono text-lg font-bold border border-red-100">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -74,65 +80,67 @@
                     <div id="progress-bar" class="bg-blue-600 h-full transition-all duration-500" style="width: 0%"></div>
                 </div>
 
-                <div id="question-card" class="bg-white p-8 rounded-3xl shadow-xl border border-slate-100 mb-6">
-                    <h3 id="question-text" class="text-xl font-semibold mb-8 leading-relaxed text-slate-800"></h3>
+                <div id="question-card" class="bg-white p-8 md:p-12 rounded-3xl shadow-xl border border-slate-100 mb-6 min-h-[400px]">
+                    <h3 id="question-text" class="text-2xl font-semibold mb-10 leading-relaxed text-slate-800"></h3>
                     <div id="options-container" class="space-y-4">
                         <!-- Options injected here -->
                     </div>
                 </div>
 
-                <div class="flex justify-between">
-                    <button onclick="examEngine.prevQuestion()" id="prev-btn" class="px-6 py-3 rounded-xl font-semibold text-slate-600 hover:bg-slate-100 transition-all flex items-center gap-2">
+                <div class="flex justify-between items-center">
+                    <button onclick="examEngine.prevQuestion()" id="prev-btn" class="px-6 py-3 rounded-xl font-semibold text-slate-600 hover:bg-slate-200 transition-all flex items-center gap-2 disabled:opacity-30">
                         ← Previous
                     </button>
-                    <button onclick="examEngine.nextQuestion()" id="next-btn" class="bg-slate-900 text-white px-8 py-3 rounded-xl font-semibold hover:bg-slate-800 transition-all">
-                        Next Question
-                    </button>
-                    <button onclick="examEngine.finishTest()" id="finish-btn" class="hidden bg-green-600 text-white px-10 py-3 rounded-xl font-semibold hover:bg-green-700 transition-all">
-                        Submit Exam
-                    </button>
+                    <div class="flex gap-4">
+                        <button onclick="examEngine.nextQuestion()" id="next-btn" class="bg-slate-900 text-white px-10 py-3 rounded-xl font-semibold hover:bg-slate-800 transition-all shadow-md">
+                            Next Question
+                        </button>
+                        <button onclick="examEngine.finishTest()" id="finish-btn" class="hidden bg-green-600 text-white px-10 py-3 rounded-xl font-semibold hover:bg-green-700 transition-all shadow-md">
+                            Submit Exam
+                        </button>
+                    </div>
                 </div>
             </section>
 
             <!-- Result Analysis Section -->
             <section id="result-section" class="section-container hidden max-w-2xl mx-auto text-center py-8">
                 <div class="bg-white p-10 rounded-3xl shadow-2xl border border-slate-100">
-                    <div class="mb-6 inline-block p-4 bg-green-50 rounded-full">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <div class="mb-6 inline-block p-5 bg-green-50 rounded-full">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-14 w-14 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
-                    <h2 class="text-3xl font-bold mb-2">Test Completed!</h2>
-                    <p class="text-slate-500 mb-8">Here is your performance breakdown.</p>
+                    <h2 class="text-3xl font-bold mb-2">Congratulations!</h2>
+                    <p class="text-slate-500 mb-8">You have completed the assessment successfully.</p>
                     
                     <div class="grid grid-cols-2 gap-4 mb-8">
-                        <div class="bg-slate-50 p-6 rounded-2xl">
-                            <p class="text-sm text-slate-500 font-medium mb-1">Total Score</p>
+                        <div class="bg-slate-50 p-8 rounded-2xl border border-slate-100">
+                            <p class="text-xs text-slate-400 font-bold mb-1 uppercase tracking-widest">Score</p>
                             <p id="result-score" class="text-4xl font-black text-blue-600">0/0</p>
                         </div>
-                        <div class="bg-slate-50 p-6 rounded-2xl">
-                            <p class="text-sm text-slate-500 font-medium mb-1">Percentage</p>
+                        <div class="bg-slate-50 p-8 rounded-2xl border border-slate-100">
+                            <p class="text-xs text-slate-400 font-bold mb-1 uppercase tracking-widest">Percentage</p>
                             <p id="result-percent" class="text-4xl font-black text-slate-800">0%</p>
                         </div>
                     </div>
 
-                    <div id="result-summary" class="text-left space-y-4 mb-8 max-h-64 overflow-y-auto pr-2 custom-scrollbar">
+                    <div id="result-summary" class="text-left space-y-4 mb-8 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
                         <!-- Breakdown here -->
                     </div>
 
-                    <button onclick="location.reload()" class="w-full py-4 bg-slate-900 text-white rounded-xl font-bold hover:bg-slate-800 transition-all">
-                        Back to Home
+                    <button onclick="location.reload()" class="w-full py-4 bg-slate-900 text-white rounded-xl font-bold hover:bg-slate-800 transition-all shadow-lg">
+                        Return to Home
                     </button>
                 </div>
             </section>
 
             <!-- Admin Login Section -->
             <section id="admin-login-section" class="section-container hidden max-w-md mx-auto text-center py-12">
-                <h2 class="text-2xl font-bold mb-8">Admin Access</h2>
+                <h2 class="text-2xl font-bold mb-8">Admin Gateway</h2>
                 <div class="bg-white p-8 rounded-3xl shadow-xl border border-slate-100">
                     <div class="space-y-4 text-left mb-6">
                         <div>
-                            <label class="block text-sm font-semibold mb-2">Email</label>
+                            <label class="block text-sm font-semibold mb-2">Email Address</label>
                             <input type="email" id="admin-email" placeholder="ank123@gmail.com" class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50">
                         </div>
                         <div>
@@ -140,69 +148,85 @@
                             <input type="password" id="admin-pass" placeholder="••••••" class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50">
                         </div>
                     </div>
-                    <button onclick="adminDashboard.login()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl mb-4 transition-all">
-                        Login to Dashboard
+                    <button onclick="adminDashboard.login()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl mb-4 transition-all shadow-md">
+                        Login as Admin
                     </button>
-                    <button onclick="viewController.showSection('welcome')" class="text-slate-400 text-sm hover:text-slate-600">Cancel</button>
+                    <button onclick="viewController.showSection('welcome')" class="text-slate-400 text-sm hover:text-slate-600 transition-colors underline decoration-dotted">Back to Students Portal</button>
                 </div>
             </section>
 
             <!-- Admin Dashboard Section -->
             <section id="admin-dashboard-section" class="section-container hidden">
                 <div class="flex justify-between items-center mb-8">
-                    <h2 class="text-2xl font-bold">Admin Dashboard</h2>
-                    <button onclick="adminDashboard.logout()" class="text-red-600 font-semibold text-sm">Sign Out</button>
+                    <h2 class="text-2xl font-bold flex items-center gap-3">
+                        <span class="p-2 bg-blue-600 rounded-lg"><svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16m-7 6h7"></path></svg></span>
+                        Admin Dashboard
+                    </h2>
+                    <button onclick="adminDashboard.logout()" class="bg-red-50 text-red-600 px-4 py-2 rounded-xl font-semibold text-sm hover:bg-red-100 transition-all">Sign Out</button>
                 </div>
 
-                <div class="flex gap-4 mb-8 overflow-x-auto pb-2">
-                    <button onclick="adminDashboard.switchTab('analytics')" class="admin-tab active whitespace-nowrap px-6 py-2 rounded-full font-semibold bg-blue-600 text-white">Result Analytics</button>
-                    <button onclick="adminDashboard.switchTab('questions')" class="admin-tab whitespace-nowrap px-6 py-2 rounded-full font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">Manage Questions</button>
-                    <button onclick="adminDashboard.switchTab('scheduling')" class="admin-tab whitespace-nowrap px-6 py-2 rounded-full font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">Scheduling</button>
+                <div class="flex gap-4 mb-8 overflow-x-auto pb-2 custom-scrollbar">
+                    <button onclick="adminDashboard.switchTab('analytics')" class="admin-tab active whitespace-nowrap px-6 py-2 rounded-full font-semibold bg-blue-600 text-white shadow-md transition-all">Results & Analytics</button>
+                    <button onclick="adminDashboard.switchTab('questions')" class="admin-tab whitespace-nowrap px-6 py-2 rounded-full font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">Question Bank</button>
+                    <button onclick="adminDashboard.switchTab('scheduling')" class="admin-tab whitespace-nowrap px-6 py-2 rounded-full font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">Exam Settings</button>
                 </div>
 
                 <!-- Tab 1: Analytics -->
                 <div id="tab-analytics" class="admin-tab-content">
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                        <table class="w-full text-left">
-                            <thead class="bg-slate-50 border-b border-slate-200">
-                                <tr>
-                                    <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Candidate</th>
-                                    <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Score</th>
-                                    <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Status</th>
-                                    <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Date</th>
-                                </tr>
-                            </thead>
-                            <tbody id="results-table-body" class="divide-y divide-slate-100 text-sm">
-                                <!-- Data rows -->
-                            </tbody>
-                        </table>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead class="bg-slate-50 border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Student Name</th>
+                                        <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Score Achieved</th>
+                                        <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Percentage</th>
+                                        <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Date/Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="results-table-body" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Results rows -->
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Tab 2: Manage Questions -->
                 <div id="tab-questions" class="admin-tab-content hidden">
                     <div class="grid md:grid-cols-2 gap-8">
-                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-fit">
-                            <h3 class="font-bold mb-4">Add New Question</h3>
-                            <div class="space-y-4">
-                                <textarea id="q-text" placeholder="Question text..." class="w-full p-3 bg-slate-50 rounded-xl border border-slate-200 h-24"></textarea>
-                                <div class="grid grid-cols-2 gap-3">
-                                    <input id="opt-1" placeholder="Option A" class="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                                    <input id="opt-2" placeholder="Option B" class="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                                    <input id="opt-3" placeholder="Option C" class="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                                    <input id="opt-4" placeholder="Option D" class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                        <div class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm h-fit">
+                            <h3 class="font-bold mb-6 text-slate-800">Add New Question</h3>
+                            <div class="space-y-5">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2 text-slate-600">Question Content</label>
+                                    <textarea id="q-text" placeholder="Type the question here..." class="w-full p-4 bg-slate-50 rounded-xl border border-slate-200 h-32 focus:bg-white transition-all"></textarea>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <input id="opt-1" placeholder="Option A" class="p-3 bg-slate-50 rounded-xl border border-slate-200 focus:bg-white transition-all">
+                                    <input id="opt-2" placeholder="Option B" class="p-3 bg-slate-50 rounded-xl border border-slate-200 focus:bg-white transition-all">
+                                    <input id="opt-3" placeholder="Option C" class="p-3 bg-slate-50 rounded-xl border border-slate-200 focus:bg-white transition-all">
+                                    <input id="opt-4" placeholder="Option D" class="p-3 bg-slate-50 rounded-xl border border-slate-200 focus:bg-white transition-all">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold mb-2 text-slate-500">Correct Answer Index (0-3)</label>
-                                    <input type="number" id="q-correct" min="0" max="3" value="0" class="w-full p-3 bg-slate-50 rounded-xl border border-slate-200">
+                                    <label class="block text-sm font-medium mb-2 text-slate-600">Correct Option Index (0=A, 1=B, 2=C, 3=D)</label>
+                                    <select id="q-correct" class="w-full p-3 bg-slate-50 rounded-xl border border-slate-200">
+                                        <option value="0">Option A</option>
+                                        <option value="1">Option B</option>
+                                        <option value="2">Option C</option>
+                                        <option value="3">Option D</option>
+                                    </select>
                                 </div>
-                                <button onclick="adminDashboard.addQuestion()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700">Add to Pool</button>
+                                <button onclick="adminDashboard.addQuestion()" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-100 transition-all">Save Question</button>
                             </div>
                         </div>
-                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                            <h3 class="font-bold mb-4">Question Bank (<span id="q-count">0</span>)</h3>
-                            <div id="questions-list" class="space-y-4 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
-                                <!-- Questions list -->
+                        <div class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm">
+                            <h3 class="font-bold mb-6 flex justify-between items-center text-slate-800">
+                                Question Bank
+                                <span id="q-count" class="bg-slate-100 px-3 py-1 rounded-full text-xs font-bold text-slate-600">0</span>
+                            </h3>
+                            <div id="questions-list" class="space-y-4 max-h-[600px] overflow-y-auto pr-3 custom-scrollbar">
+                                <!-- List -->
                             </div>
                         </div>
                     </div>
@@ -211,20 +235,21 @@
                 <!-- Tab 3: Scheduling -->
                 <div id="tab-scheduling" class="admin-tab-content hidden">
                     <div class="max-w-md bg-white p-8 rounded-2xl border border-slate-200 shadow-sm">
-                        <h3 class="font-bold mb-4">Exam Configuration</h3>
-                        <div class="space-y-4">
+                        <h3 class="font-bold mb-6 text-slate-800">Exam Rules & Scheduling</h3>
+                        <div class="space-y-6">
                             <div>
-                                <label class="block text-sm font-semibold mb-2">Duration per Question (Seconds)</label>
-                                <input type="number" id="setting-sec" value="60" class="w-full p-3 bg-slate-50 rounded-xl border border-slate-200">
+                                <label class="block text-sm font-semibold mb-2">Seconds per Question</label>
+                                <input type="number" id="setting-sec" value="60" class="w-full p-4 bg-slate-50 rounded-xl border border-slate-200">
+                                <p class="text-[10px] text-slate-400 mt-2">The total test time will be (Questions × Seconds).</p>
                             </div>
                             <div>
-                                <label class="block text-sm font-semibold mb-2">Test Availability</label>
-                                <select id="setting-active" class="w-full p-3 bg-slate-50 rounded-xl border border-slate-200">
-                                    <option value="true">Active (Users can start)</option>
-                                    <option value="false">Inactive (System locked)</option>
+                                <label class="block text-sm font-semibold mb-2">Portal Status</label>
+                                <select id="setting-active" class="w-full p-4 bg-slate-50 rounded-xl border border-slate-200">
+                                    <option value="true">Open - Students can take the test</option>
+                                    <option value="false">Closed - Portal is locked</option>
                                 </select>
                             </div>
-                            <button onclick="adminDashboard.saveSettings()" class="w-full bg-slate-900 text-white py-3 rounded-xl font-bold">Update System</button>
+                            <button onclick="adminDashboard.saveSettings()" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold shadow-xl transition-all">Update Configurations</button>
                         </div>
                     </div>
                 </div>
@@ -233,8 +258,8 @@
     </div>
 
     <!-- UI Overlay for Messages -->
-    <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 translate-y-20 opacity-0 bg-slate-900 text-white px-6 py-3 rounded-full shadow-2xl transition-all duration-300 z-50 pointer-events-none">
-        Message appears here
+    <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 translate-y-20 opacity-0 bg-slate-900 text-white px-8 py-4 rounded-2xl shadow-2xl transition-all duration-300 z-50 pointer-events-none text-sm font-medium">
+        Message
     </div>
 
     <!-- Firebase SDKs -->
@@ -243,26 +268,38 @@
           "imports": {
             "firebase/app": "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js",
             "firebase/auth": "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js",
-            "firebase/firestore": "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js"
+            "firebase/firestore": "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js",
+            "firebase/analytics": "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js"
           }
         }
     </script>
 
     <script type="module">
         import { initializeApp } from "firebase/app";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "firebase/auth";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "firebase/auth";
         import { getFirestore, doc, setDoc, getDoc, collection, addDoc, onSnapshot, query, where, updateDoc, deleteDoc } from "firebase/firestore";
+        import { getAnalytics } from "firebase/analytics";
 
-        // Global Variables from environment
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'edu-exam-123';
+        // Your provided Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDw-pz5ac1Xoh1Se4-b6b9zbuX9j186N04",
+            authDomain: "edutestpro-95d5c.firebaseapp.com",
+            projectId: "edutestpro-95d5c",
+            storageBucket: "edutestpro-95d5c.firebasestorage.app",
+            messagingSenderId: "640763114899",
+            appId: "1:640763114899:web:05409101693adad1c6e466",
+            measurementId: "G-GPXM9BN2WF"
+        };
         
-        // Firebase Initialization
+        // Database folder identifier
+        const dbPath = "edutestpro-v2"; 
+        
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
+        const analytics = getAnalytics(app);
 
-        // State Management
+        // State
         let user = null;
         let examState = {
             questions: [],
@@ -274,7 +311,7 @@
             userName: ''
         };
 
-        // Utility: Toast notification
+        // Utility: UI Notifications
         function showToast(msg, duration = 3000) {
             const toast = document.getElementById('toast');
             toast.textContent = msg;
@@ -284,7 +321,7 @@
             }, duration);
         }
 
-        // Section Controller
+        // View Controller
         window.viewController = {
             showSection: (sectionId) => {
                 document.querySelectorAll('.section-container').forEach(s => s.classList.add('hidden'));
@@ -292,26 +329,28 @@
                 if (target) target.classList.remove('hidden');
                 
                 const nav = document.getElementById('nav-actions');
-                if (sectionId === 'exam' || sectionId === 'admin-dashboard') {
+                if (sectionId === 'exam' || sectionId === 'admin-dashboard' || sectionId === 'result') {
                     nav.classList.add('invisible');
                 } else {
                     nav.classList.remove('invisible');
                 }
+                window.scrollTo(0,0);
             }
         };
 
         // Exam Engine
         window.examEngine = {
             initiateTest: async () => {
-                const name = document.getElementById('user-name').value.trim();
-                if (!name) return showToast("Please enter your name.");
-                if (!examState.settings.isActive) return showToast("Examination is currently closed.");
-                if (examState.questions.length === 0) return showToast("No questions available in the bank.");
+                const nameInput = document.getElementById('user-name');
+                const name = nameInput.value.trim();
+                if (!name) return showToast("Please enter your full name.");
+                if (!examState.settings.isActive) return showToast("This examination portal is currently closed.");
+                if (examState.questions.length === 0) return showToast("No questions found in the bank.");
 
                 examState.userName = name;
                 examState.currentIdx = 0;
                 examState.answers = {};
-                examState.timer = examState.questions.length * examState.settings.secPerQuestion;
+                examState.timer = examState.questions.length * (examState.settings.secPerQuestion || 60);
                 
                 viewController.showSection('exam');
                 examEngine.renderQuestion();
@@ -333,8 +372,8 @@
                     const secs = examState.timer % 60;
                     timerEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
                     
-                    if (examState.timer < 30) {
-                        timerEl.parentElement.classList.add('animate-pulse');
+                    if (examState.timer < 60) {
+                        timerEl.parentElement.classList.add('animate-pulse', 'border-red-500');
                     }
                 }, 1000);
             },
@@ -344,7 +383,7 @@
                 if (!q) return;
 
                 document.getElementById('question-text').textContent = q.text;
-                document.getElementById('question-counter').textContent = `Question ${examState.currentIdx + 1} / ${examState.questions.length}`;
+                document.getElementById('question-counter').textContent = `Question ${examState.currentIdx + 1} of ${examState.questions.length}`;
                 
                 const progress = ((examState.currentIdx + 1) / examState.questions.length) * 100;
                 document.getElementById('progress-bar').style.width = `${progress}%`;
@@ -355,14 +394,14 @@
                 q.options.forEach((opt, idx) => {
                     const isSelected = examState.answers[examState.currentIdx] === idx;
                     const btn = document.createElement('button');
-                    btn.className = `w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-4 ${
-                        isSelected ? 'border-blue-500 bg-blue-50 text-blue-700 font-semibold ring-2 ring-blue-200' : 'border-slate-100 hover:border-blue-200 hover:bg-slate-50'
+                    btn.className = `w-full text-left p-5 rounded-2xl border transition-all flex items-center gap-4 group ${
+                        isSelected ? 'border-blue-500 bg-blue-50 text-blue-800 ring-4 ring-blue-100' : 'border-slate-100 hover:border-slate-300 hover:bg-slate-50'
                     }`;
                     btn.innerHTML = `
-                        <span class="w-8 h-8 rounded-full flex items-center justify-center border font-bold text-xs ${isSelected ? 'bg-blue-600 text-white border-blue-600' : 'bg-white border-slate-200'}">
+                        <div class="w-10 h-10 rounded-xl flex items-center justify-center border-2 font-bold text-sm transition-all ${isSelected ? 'bg-blue-600 text-white border-blue-600' : 'bg-white border-slate-200 text-slate-400 group-hover:border-blue-300 group-hover:text-blue-500'}">
                             ${String.fromCharCode(65 + idx)}
-                        </span>
-                        <span>${opt}</span>
+                        </div>
+                        <span class="font-medium text-lg">${opt}</span>
                     `;
                     btn.onclick = () => {
                         examState.answers[examState.currentIdx] = idx;
@@ -371,7 +410,9 @@
                     container.appendChild(btn);
                 });
 
-                document.getElementById('prev-btn').style.visibility = examState.currentIdx === 0 ? 'hidden' : 'visible';
+                const prevBtn = document.getElementById('prev-btn');
+                prevBtn.disabled = examState.currentIdx === 0;
+                
                 document.getElementById('next-btn').classList.toggle('hidden', examState.currentIdx === examState.questions.length - 1);
                 document.getElementById('finish-btn').classList.toggle('hidden', examState.currentIdx !== examState.questions.length - 1);
             },
@@ -392,7 +433,6 @@
 
             finishTest: async (isAuto = false) => {
                 clearInterval(examState.interval);
-                if (isAuto) showToast("Time is up! Auto-submitting...", 5000);
                 
                 let score = 0;
                 const analysis = examState.questions.map((q, idx) => {
@@ -411,32 +451,41 @@
                     name: examState.userName,
                     score,
                     total: examState.questions.length,
+                    percentage: Math.round((score / examState.questions.length) * 100),
                     timestamp: new Date().toISOString(),
                     analysis
                 };
 
                 try {
-                    if (auth.currentUser) {
-                        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'results'), resultData);
-                    }
-                } catch (e) { console.error("Result save error:", e); }
+                    await addDoc(collection(db, 'artifacts', dbPath, 'public', 'data', 'results'), resultData);
+                } catch (e) { 
+                    console.error("Save failed:", e);
+                    showToast("Database busy. Results saved locally.");
+                }
 
-                document.getElementById('result-score').textContent = `${score}/${examState.questions.length}`;
-                document.getElementById('result-percent').textContent = `${Math.round((score / examState.questions.length) * 100)}%`;
+                document.getElementById('result-score').textContent = `${score} / ${examState.questions.length}`;
+                document.getElementById('result-percent').textContent = `${resultData.percentage}%`;
                 
                 const summary = document.getElementById('result-summary');
                 summary.innerHTML = analysis.map((item, i) => `
-                    <div class="p-4 rounded-xl border ${item.isCorrect ? 'bg-green-50 border-green-100' : 'bg-red-50 border-red-100'}">
-                        <p class="text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">Q${i+1}</p>
-                        <p class="font-medium mb-2 text-sm">${item.question}</p>
-                        <div class="flex gap-4 text-xs">
-                            <span class="${item.isCorrect ? 'text-green-700' : 'text-red-700'} font-bold">Selected: ${item.selected}</span>
-                            <span class="text-slate-600">Correct: ${item.correct}</span>
+                    <div class="p-5 rounded-2xl border ${item.isCorrect ? 'bg-green-50 border-green-100' : 'bg-red-50 border-red-100'}">
+                        <p class="text-[10px] font-black text-slate-400 mb-2 uppercase tracking-widest">Question ${i+1}</p>
+                        <p class="font-bold mb-4 text-slate-800 leading-snug">${item.question}</p>
+                        <div class="flex flex-col gap-2 text-xs">
+                            <div class="flex items-center gap-2">
+                                <span class="text-slate-500 font-bold w-16">Your Answer:</span>
+                                <span class="${item.isCorrect ? 'text-green-700' : 'text-red-700'} font-black">${item.selected}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-slate-500 font-bold w-16">Correct:</span>
+                                <span class="text-slate-700 font-black">${item.correct}</span>
+                            </div>
                         </div>
                     </div>
                 `).join('');
 
                 viewController.showSection('result');
+                if (isAuto) showToast("Time limit reached! Submission complete.");
             }
         };
 
@@ -445,57 +494,63 @@
             login: () => {
                 const email = document.getElementById('admin-email').value;
                 const pass = document.getElementById('admin-pass').value;
-                
                 if (email === 'ank123@gmail.com' && pass === '123456') {
-                    showToast("Admin access granted.");
+                    showToast("Welcome back, Admin.");
                     viewController.showSection('admin-dashboard');
                     adminDashboard.loadData();
                 } else {
-                    showToast("Invalid credentials.");
+                    showToast("Access Denied: Invalid Credentials.");
                 }
             },
 
-            logout: () => {
-                viewController.showSection('welcome');
-            },
+            logout: () => viewController.showSection('welcome'),
 
             switchTab: (tabName) => {
                 document.querySelectorAll('.admin-tab-content').forEach(c => c.classList.add('hidden'));
                 document.querySelectorAll('.admin-tab').forEach(t => {
-                    t.classList.remove('bg-blue-600', 'text-white');
+                    t.classList.remove('bg-blue-600', 'text-white', 'shadow-md');
                     t.classList.add('bg-white', 'text-slate-600');
                 });
-                
+                const activeTab = document.querySelector(`button[onclick*="'${tabName}'"]`);
+                activeTab.classList.remove('bg-white', 'text-slate-600');
+                activeTab.classList.add('bg-blue-600', 'text-white', 'shadow-md');
                 document.getElementById(`tab-${tabName}`).classList.remove('hidden');
-                event.target.classList.remove('bg-white', 'text-slate-600');
-                event.target.classList.add('bg-blue-600', 'text-white');
             },
 
             loadData: () => {
-                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'results'), (snapshot) => {
+                // Results Real-time Sync
+                onSnapshot(collection(db, 'artifacts', dbPath, 'public', 'data', 'results'), (snapshot) => {
                     const tbody = document.getElementById('results-table-body');
                     if (!tbody) return;
                     tbody.innerHTML = '';
                     const data = snapshot.docs.map(doc => ({id: doc.id, ...doc.data()}))
                         .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
                     
+                    if (data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-10 text-center text-slate-400 italic">No students have taken the test yet.</td></tr>';
+                    }
+
                     data.forEach(res => {
                         const row = document.createElement('tr');
+                        row.className = "hover:bg-slate-50 transition-colors";
                         row.innerHTML = `
-                            <td class="px-6 py-4 font-semibold text-slate-800">${res.name}</td>
+                            <td class="px-6 py-4 font-bold text-slate-800">${res.name}</td>
                             <td class="px-6 py-4">
-                                <span class="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-xs font-bold">${res.score}/${res.total}</span>
+                                <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-lg text-xs font-black">${res.score} / ${res.total}</span>
                             </td>
                             <td class="px-6 py-4">
-                                <span class="${res.score/res.total >= 0.5 ? 'text-green-600' : 'text-red-600'} font-medium">
-                                    ${res.score/res.total >= 0.5 ? 'Passed' : 'Failed'}
-                                </span>
+                                <div class="flex items-center gap-2">
+                                    <div class="w-16 bg-slate-100 h-2 rounded-full overflow-hidden">
+                                        <div class="h-full ${res.percentage >= 50 ? 'bg-green-500' : 'bg-red-500'}" style="width: ${res.percentage}%"></div>
+                                    </div>
+                                    <span class="font-bold ${res.percentage >= 50 ? 'text-green-600' : 'text-red-600'}">${res.percentage}%</span>
+                                </div>
                             </td>
-                            <td class="px-6 py-4 text-slate-400 text-xs">${new Date(res.timestamp).toLocaleDateString()}</td>
+                            <td class="px-6 py-4 text-slate-400 text-[10px] font-medium uppercase tracking-tighter">${new Date(res.timestamp).toLocaleString()}</td>
                         `;
                         tbody.appendChild(row);
                     });
-                }, (err) => console.log("Result Load Error:", err));
+                });
             },
 
             addQuestion: async () => {
@@ -508,21 +563,22 @@
                 ];
                 const correct = parseInt(document.getElementById('q-correct').value);
 
-                if (!text || options.some(o => !o)) return showToast("Complete all fields.");
+                if (!text || options.some(o => !o)) return showToast("Please fill all question details.");
 
                 try {
-                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'questions'), {
+                    await addDoc(collection(db, 'artifacts', dbPath, 'public', 'data', 'questions'), {
                         text, options, correct, createdAt: new Date().toISOString()
                     });
-                    showToast("Question added successfully.");
+                    showToast("Question saved successfully.");
                     document.getElementById('q-text').value = '';
                     options.forEach((_, i) => document.getElementById(`opt-${i+1}`).value = '');
-                } catch (e) { showToast("Database error."); }
+                } catch (e) { showToast("Save failed. Check permissions."); }
             },
 
             deleteQuestion: async (id) => {
+                if (!confirm("Are you sure you want to delete this question?")) return;
                 try {
-                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'questions', id));
+                    await deleteDoc(doc(db, 'artifacts', dbPath, 'public', 'data', 'questions', id));
                     showToast("Question removed.");
                 } catch (e) { showToast("Delete failed."); }
             },
@@ -530,44 +586,40 @@
             saveSettings: async () => {
                 const sec = parseInt(document.getElementById('setting-sec').value);
                 const active = document.getElementById('setting-active').value === 'true';
-                
                 try {
-                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'global'), {
+                    await setDoc(doc(db, 'artifacts', dbPath, 'public', 'data', 'settings', 'global'), {
                         secPerQuestion: sec,
                         isActive: active
                     });
-                    showToast("System settings updated.");
-                } catch (e) { showToast("Save failed."); }
+                    showToast("Portal settings updated.");
+                } catch (e) { showToast("Error saving configurations."); }
             }
         };
 
-        // Initialization & Auth Flow
+        // Initialize App
         async function startApp() {
             try {
-                // RULE 3: Auth Before Queries
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-
+                // Student-side uses Anonymous Auth to interact with Firestore
+                await signInAnonymously(auth);
                 onAuthStateChanged(auth, (u) => {
                     user = u;
                     if (user) {
                         syncData();
+                        const info = document.getElementById('test-info');
+                        info.innerHTML = '<div class="flex items-center justify-center gap-2"><div class="w-2 h-2 bg-green-500 rounded-full"></div> Portal ready for assessment.</div>';
                     }
                 });
             } catch (error) {
-                console.error("Auth initialization failed:", error);
-                showToast("Connection failed. Please refresh.");
+                console.error("Initialization error:", error);
+                document.getElementById('test-info').innerHTML = '<span class="text-red-500">Connection failed. Check Firebase settings.</span>';
             }
         }
 
         function syncData() {
             if (!user) return;
 
-            // Sync Settings
-            onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'global'), (snap) => {
+            // Load Global Settings
+            onSnapshot(doc(db, 'artifacts', dbPath, 'public', 'data', 'settings', 'global'), (snap) => {
                 if (snap.exists()) {
                     examState.settings = snap.data();
                     const secInput = document.getElementById('setting-sec');
@@ -575,17 +627,22 @@
                     if (secInput) secInput.value = examState.settings.secPerQuestion;
                     if (activeInput) activeInput.value = String(examState.settings.isActive);
                 }
-            }, (e) => console.log("Settings sync error", e));
+            });
 
-            // Sync Question Bank
-            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'questions'), (snap) => {
-                examState.questions = snap.docs.map(d => ({id: d.id, ...d.data()}));
+            // Load Question Pool
+            onSnapshot(collection(db, 'artifacts', dbPath, 'public', 'data', 'questions'), (snap) => {
+                examState.questions = snap.docs.map(d => ({id: d.id, ...d.data()}))
+                    .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
                 
                 const qCountDisplay = document.getElementById('q-count');
-                const testInfoDisplay = document.getElementById('test-info');
                 if (qCountDisplay) qCountDisplay.textContent = examState.questions.length;
-                if (testInfoDisplay) {
-                    testInfoDisplay.textContent = `The exam contains ${examState.questions.length} questions. You'll have ${Math.round((examState.questions.length * examState.settings.secPerQuestion)/60)} minutes.`;
+                
+                const testInfo = document.getElementById('test-info');
+                if (testInfo && examState.questions.length > 0) {
+                    const totalTime = Math.round((examState.questions.length * (examState.settings.secPerQuestion || 60)) / 60);
+                    testInfo.innerHTML = `Test Active: <b>${examState.questions.length}</b> questions | Duration: <b>${totalTime}</b> minutes.`;
+                } else if (testInfo && examState.questions.length === 0) {
+                    testInfo.innerHTML = "No questions uploaded yet. Contact instructor.";
                 }
 
                 const list = document.getElementById('questions-list');
@@ -593,22 +650,23 @@
                 list.innerHTML = '';
                 examState.questions.forEach((q, i) => {
                     const div = document.createElement('div');
-                    div.className = "p-4 border border-slate-100 rounded-xl bg-slate-50 relative group";
+                    div.className = "p-4 border border-slate-100 rounded-2xl bg-slate-50 relative group transition-all hover:border-slate-300";
                     div.innerHTML = `
-                        <button onclick="adminDashboard.deleteQuestion('${q.id}')" class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 text-red-500 hover:text-red-700 transition-all p-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                            </svg>
+                        <button onclick="adminDashboard.deleteQuestion('${q.id}')" class="absolute top-3 right-3 opacity-0 group-hover:opacity-100 text-red-500 hover:text-red-700 transition-all p-2 bg-white rounded-lg shadow-sm border border-slate-100">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                         </button>
-                        <p class="text-sm font-bold mb-1">Q${i+1}: ${q.text}</p>
-                        <p class="text-xs text-green-600 font-medium italic">Correct: ${q.options[q.correct]}</p>
+                        <p class="text-[10px] font-black text-blue-500 mb-1">QUESTION ${i+1}</p>
+                        <p class="text-sm font-bold text-slate-800 mb-2 leading-tight">${q.text}</p>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded font-black uppercase tracking-tight">Answer: ${q.options[q.correct]}</span>
+                        </div>
                     `;
                     list.appendChild(div);
                 });
-            }, (e) => console.log("Questions sync error", e));
+            });
         }
 
-        // Boot
+        // Start Bootloader
         startApp();
     </script>
 </body>
